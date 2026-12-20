@@ -88,26 +88,3 @@ Dataspace names: 1–64 characters, `a-z A-Z 0-9 _ -`.
 | Double | `0x03` |
 | Long | `0x04` |
 | Json | `0x05` |
-
-## Storage format
-
-Each dataspace is one append-only file.
-
-```
-header:  "FODB" (4) | u16 version | u16 reserved
-record:  u32 crc32 | u8 flags | u8 type | u16 key_len | u32 val_len | key | value
-```
-
-- `flags`: bit 0 = tombstone (delete), bit 1 = compressed (reserved)
-- CRC32 covers everything after the CRC field
-- On startup the file is scanned (values are skipped) to build the in-memory index; a truncated last record is cut off
-- `SET` / `DEL` append a new record and `fsync`
-
-## Limitations / roadmap
-
-- [ ] Compaction (old record versions and tombstones are never removed yet)
-- [ ] Configurable fsync policy
-- [ ] LZ4 compression (format flag already reserved)
-- [ ] Dedicated `ALREADY_EXISTS` status for `CREATE`
-- [ ] TLS, hashed passwords
-- All keys must fit in memory (values do not)
